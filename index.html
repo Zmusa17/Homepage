@@ -7,13 +7,13 @@
   <style>
     :root {
       --bg-base: #14131a;
-      --glass: rgba(28, 25, 38, 0.48);
-      --glass-strong: rgba(24, 21, 34, 0.78);
+      --glass: rgba(28, 25, 38, 0.52);
+      --glass-strong: rgba(24, 21, 34, 0.86);
       --glass-border: rgba(226, 212, 245, 0.16);
       --text-main: #f3effa;
       --text-soft: #c7bed6;
-      --accent-1: #c8b6e2; /* soft pastel lavender */
-      --accent-2: #e2b6c8; /* soft pastel rose */
+      --accent-1: #c8b6e2;
+      --accent-2: #e2b6c8;
       --dim: 0.35;
       --blur: 0px;
     }
@@ -42,7 +42,7 @@
     /* Fixed Wallpaper Layer */
     #wallpaper-bg {
       position: fixed;
-      inset: 0;
+      top: 0; right: 0; bottom: 0; left: 0;
       z-index: -2;
       background: radial-gradient(circle at 20% 20%, #241f33 0%, #14131a 60%, #100f15 100%);
       background-size: cover;
@@ -54,20 +54,19 @@
 
     #wallpaper-dim {
       position: fixed;
-      inset: 0;
+      top: 0; right: 0; bottom: 0; left: 0;
       z-index: -1;
       background: rgba(12, 11, 18, var(--dim));
       pointer-events: none;
       transition: background 0.2s ease;
     }
 
-    /* Shared Glass Style */
     .glass {
       background: var(--glass);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--glass-border);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
     }
 
     /* Settings Gear */
@@ -80,19 +79,19 @@
       height: 36px;
       border-radius: 50%;
       border: 1px solid var(--glass-border);
-      background: rgba(24, 21, 34, 0.38);
+      background: rgba(24, 21, 34, 0.42);
       backdrop-filter: blur(10px);
       color: var(--text-soft);
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      opacity: 0.72;
-      transition: opacity 0.2s, transform 0.2s;
+      opacity: 0.75;
     }
-    #settings-btn:active { transform: scale(0.92); opacity: 1; }
 
     /* ================= SCREEN 1 ================= */
     .screen {
+      min-height: 100vh;
       min-height: 100svh;
       width: 100%;
       position: relative;
@@ -122,53 +121,132 @@
       width: 100%;
     }
 
-    /* Bottom-Left Pinned Pages Rail */
-    .rail-left-wrap {
+    .scroll-hint {
+      color: var(--text-soft);
+      opacity: 0.6;
+      font-size: 1rem;
+      text-decoration: none;
+      padding: 6px 14px;
+    }
+
+    /* ================= RETRACTABLE RAILS ================= */
+    .rail-container {
       position: fixed;
-      left: 12px;
       bottom: 24px;
       z-index: 25;
-      display: flex;
-      align-items: flex-end;
-      gap: 6px;
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .rail-left-wrap.retracted {
-      transform: translateX(calc(-100% + 26px));
+    .rail-left {
+      left: 12px;
+    }
+    .rail-left.retracted {
+      transform: translateX(-60px);
     }
 
-    .pinned-rail {
+    .rail-right {
+      right: 12px;
+    }
+    .rail-right.retracted {
+      transform: translateX(60px);
+    }
+
+    .rail-pill {
       width: 56px;
-      max-height: 232px;
-      overflow-y: auto;
-      scrollbar-width: none;
       border-radius: 28px;
-      padding: 8px 6px;
+      padding: 8px 6px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
     }
-    .pinned-rail::-webkit-scrollbar { display: none; }
 
-    .pin-item {
+    /* Built-in slim retract handle at top of each rail */
+    .rail-handle {
+      width: 28px;
+      height: 14px;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-bottom: 6px;
+    }
+    .rail-handle::after {
+      content: "";
+      width: 22px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(226, 212, 245, 0.35);
+    }
+
+    /* Subtle edge pull-tab that ONLY shows when retracted */
+    .edge-pull {
+      position: fixed;
+      bottom: 68px;
+      width: 14px;
+      height: 64px;
+      border: 1px solid var(--glass-border);
+      background: rgba(200, 182, 226, 0.22);
+      backdrop-filter: blur(8px);
+      z-index: 24;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .edge-pull.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #pull-left {
+      left: 0;
+      border-left: none;
+      border-radius: 0 10px 10px 0;
+    }
+    #pull-right {
+      right: 0;
+      border-right: none;
+      border-radius: 10px 0 0 10px;
+    }
+
+    /* Left Pinned Pages List */
+    .pinned-scroll {
+      max-height: 220px;
+      overflow-y: auto;
+      scrollbar-width: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+    .pinned-scroll::-webkit-scrollbar { display: none; }
+
+    .pin-item, .action-btn {
       width: 42px;
       height: 42px;
       flex-shrink: 0;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.12);
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       text-decoration: none;
       color: var(--text-main);
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       font-weight: 600;
       overflow: hidden;
-      transition: transform 0.15s, background 0.15s;
+      cursor: pointer;
+      margin-bottom: 10px;
     }
-    .pin-item:active { transform: scale(0.92); background: rgba(200, 182, 226, 0.25); }
+    .pin-item:last-child, .action-btn:last-child {
+      margin-bottom: 0;
+    }
+    .pin-item:active, .action-btn:active {
+      transform: scale(0.92);
+      background: rgba(200, 182, 226, 0.25);
+    }
     .pin-item img {
       width: 22px;
       height: 22px;
@@ -176,80 +254,12 @@
       object-fit: contain;
     }
 
-    /* Bottom-Right Fixed Actions Rail */
-    .rail-right-wrap {
-      position: fixed;
-      right: 12px;
-      bottom: 24px;
-      z-index: 25;
-      display: flex;
-      align-items: flex-end;
-      gap: 6px;
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .rail-right-wrap.retracted {
-      transform: translateX(calc(100% - 26px));
-    }
-
-    .actions-rail {
-      width: 56px;
-      border-radius: 28px;
-      padding: 10px 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .action-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text-main);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      text-decoration: none;
-      transition: transform 0.15s, background 0.15s;
-    }
-    .action-btn:active { transform: scale(0.92); background: rgba(226, 182, 200, 0.25); }
-
-    .retract-tab {
-      width: 24px;
-      height: 42px;
-      border-radius: 12px;
-      border: 1px solid var(--glass-border);
-      background: var(--glass);
-      backdrop-filter: blur(10px);
-      color: var(--text-soft);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      font-size: 0.78rem;
-      margin-bottom: 8px;
-    }
-
-    .scroll-hint {
-      color: var(--text-soft);
-      opacity: 0.65;
-      font-size: 0.85rem;
-      text-decoration: none;
-      padding: 6px 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-    }
-
-    /* Search Overlay */
+    /* ================= SEARCH OVERLAY ================= */
     #search-overlay {
       position: fixed;
-      inset: 0;
+      top: 0; right: 0; bottom: 0; left: 0;
       z-index: 50;
-      background: rgba(14, 12, 20, 0.68);
+      background: rgba(14, 12, 20, 0.72);
       backdrop-filter: blur(12px);
       display: none;
       align-items: flex-start;
@@ -265,7 +275,6 @@
       padding: 8px 10px 8px 18px;
       display: flex;
       align-items: center;
-      gap: 10px;
       background: var(--glass-strong);
       border: 1px solid var(--accent-1);
     }
@@ -276,6 +285,7 @@
       outline: none;
       color: var(--text-main);
       font-size: 1rem;
+      margin-right: 8px;
     }
     .search-box button {
       border: none;
@@ -291,7 +301,6 @@
     #screen-2 {
       padding: 24px 20px 90px;
       justify-content: flex-start;
-      gap: 22px;
     }
 
     .wp-nav-row {
@@ -301,6 +310,7 @@
       justify-content: space-between;
       align-items: center;
       margin-top: 8px;
+      margin-bottom: 22px;
     }
 
     .wp-nav-btn {
@@ -312,40 +322,29 @@
       backdrop-filter: blur(8px);
       color: var(--text-soft);
       font-size: 1.25rem;
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      transition: background 0.2s, transform 0.15s;
     }
-    .wp-nav-btn:active { transform: scale(0.92); background: rgba(200, 182, 226, 0.22); }
 
     .fluid-card {
       width: 100%;
       max-width: 420px;
       border-radius: 26px;
       padding: 20px 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      margin-bottom: 20px;
     }
 
     .card-header {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
+      margin-bottom: 12px;
     }
 
-    .card-title {
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .card-sub {
-      font-size: 0.9rem;
-      color: var(--accent-1);
-      font-weight: 600;
-    }
+    .card-title { font-size: 1.05rem; font-weight: 600; }
+    .card-sub { font-size: 0.9rem; color: var(--accent-1); font-weight: 600; }
 
     .progress-track {
       width: 100%;
@@ -367,7 +366,6 @@
       font-size: 1.3rem;
       font-weight: 600;
       letter-spacing: 0.04em;
-      color: var(--text-main);
       text-align: center;
       padding: 4px 0;
     }
@@ -375,13 +373,13 @@
       color: var(--accent-2);
       font-size: 0.82rem;
       font-weight: 500;
-      margin-right: 6px;
+      margin-right: 5px;
     }
 
     /* ================= SETTINGS DRAWER ================= */
     #settings-modal {
       position: fixed;
-      inset: 0;
+      top: 0; right: 0; bottom: 0; left: 0;
       z-index: 60;
       background: rgba(10, 9, 15, 0.72);
       backdrop-filter: blur(8px);
@@ -401,17 +399,291 @@
       border-top-right-radius: 26px;
       border: 1px solid var(--glass-border);
       padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
     }
 
     .sheet-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 16px;
     }
     .sheet-head h2 { font-size: 1.05rem; color: var(--accent-1); }
+
+    .close-btn {
+      background: rgba(255,255,255,0.08);
+      border: none;
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+
+    .setting-group {
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      color: var(--text-soft);
+    }
+    .setting-group > label {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .row { display: flex; flex-wrap: wrap; }
+    .row > * { margin-right: 8px; margin-bottom: 8px; }
+
+    .btn-soft {
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: rgba(200, 182, 226, 0.14);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-block;
+    }
+    .btn-danger {
+      background: rgba(226, 140, 155, 0.18);
+      color: #f6c2cc;
+    }
+
+    input[type="range"] { width: 100%; }
+    input[type="text"], input[type="date"], select {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      width: 100%;
+    }
+
+    .pin-manage-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255,255,255,0.04);
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="wallpaper-bg"></div>
+  <div id="wallpaper-dim"></div>
+
+  <button id="settings-btn" title="Settings" aria-label="Settings">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+  </button>
+
+  <!-- SCREEN 1 -->
+  <section id="screen-1" class="screen">
+    <div class="welcome-pill glass">Welcome, Musa!</div>
+    <div class="empty-space"></div>
+    <a href="#screen-2" class="scroll-hint" aria-label="Scroll down">⌄</a>
+  </section>
+
+  <!-- EDGE PULL TABS (ONLY VISIBLE WHEN RETRACTED) -->
+  <button id="pull-left" class="edge-pull" aria-label="Show pinned pages"></button>
+  <button id="pull-right" class="edge-pull" aria-label="Show actions"></button>
+
+  <!-- LEFT RAIL: PINNED PAGES (SWIPE LEFT OR TAP TOP BAR TO RETRACT) -->
+  <div id="left-rail" class="rail-container rail-left">
+    <div class="rail-pill glass">
+      <button id="hide-left" class="rail-handle" title="Retract"></button>
+      <nav id="pinned-rail" class="pinned-scroll" aria-label="Pinned pages"></nav>
+    </div>
+  </div>
+
+  <!-- RIGHT RAIL: 3 FIXED ACTIONS (SWIPE RIGHT OR TAP TOP BAR TO RETRACT) -->
+  <div id="right-rail" class="rail-container rail-right">
+    <div class="rail-pill glass">
+      <button id="hide-right" class="rail-handle" title="Retract"></button>
+      <!-- 1. Search -->
+      <button id="open-search" class="action-btn" title="Search">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+        </svg>
+      </button>
+      <!-- 2. Private Search (Chrome blocks websites from launching Incognito) -->
+      <a href="https://duckduckgo.com/" class="action-btn" title="Private Search">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M3 11h18"></path>
+          <path d="M5 11l2-6h10l2 6"></path>
+          <circle cx="8" cy="16" r="2.5"></circle>
+          <circle cx="16" cy="16" r="2.5"></circle>
+          <path d="M10.5 16h3"></path>
+        </svg>
+      </a>
+      <!-- 3. Gemini -->
+      <a href="https://gemini.google.com/" class="action-btn" title="Gemini">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10z"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- SCREEN 2 -->
+  <section id="screen-2" class="screen">
+    <div class="wp-nav-row">
+      <button id="prev-wp" class="wp-nav-btn" title="Previous Wallpaper">‹</button>
+      <button id="next-wp" class="wp-nav-btn" title="Next Wallpaper">›</button>
+    </div>
+
+    <div class="fluid-card glass">
+      <div class="card-header">
+        <span class="card-title" id="year-title">The Year 2026!</span>
+        <span class="card-sub" id="year-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="year-bar"></div>
+      </div>
+    </div>
+
+    <div class="fluid-card glass">
+      <div class="card-header">
+        <span class="card-title">AGE</span>
+        <span class="card-sub">Daily Update</span>
+      </div>
+      <div class="age-readout" id="age-readout">-- / -- / --</div>
+    </div>
+  </section>
+
+  <!-- SEARCH OVERLAY -->
+  <div id="search-overlay">
+    <form class="search-box" id="search-form" action="https://www.google.com/search" method="GET">
+      <input type="text" name="q" id="search-input" placeholder="Search Google..." autocomplete="off" />
+      <button type="submit">Go</button>
+    </form>
+  </div>
+
+  <!-- SETTINGS SHEET -->
+  <div id="settings-modal">
+    <div class="settings-sheet">
+      <div class="sheet-head">
+        <h2>Customize Homepage</h2>
+        <button class="close-btn" id="close-settings">Done</button>
+      </div>
+
+      <div class="setting-group">
+        <label>Wallpapers (<span id="wp-count">0</span> saved)</label>
+        <div class="row">
+          <label class="btn-soft">
+            + Upload Images
+            <input type="file" id="wp-upload" accept="image/*" multiple hidden />
+          </label>
+          <button class="btn-soft btn-danger" id="wp-clear">Clear All</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label for="shuffle-mode">Wallpaper Shuffle</label>
+        <select id="shuffle-mode">
+          <option value="open">Shuffle on every open</option>
+          <option value="daily">Change once daily</option>
+          <option value="manual">Manual (Prev / Next only)</option>
+        </select>
+      </div>
+
+      <div class="setting-group">
+        <label>Background Dim</label>
+        <input type="range" id="dim-slider" min="0" max="0.85" step="0.05" />
+      </div>
+
+      <div class="setting-group">
+        <label>Background Blur</label>
+        <input type="range" id="blur-slider" min="0" max="14" step="1" />
+      </div>
+
+      <div class="setting-group">
+        <label for="dob-input">Birthdate (for Age counter)</label>
+        <input type="date" id="dob-input" />
+      </div>
+
+      <div class="setting-group">
+        <label>Pinned Pages</label>
+        <div id="pin-manage-list"></div>
+        <div class="row">
+          <input type="text" id="new-pin-name" placeholder="Name (e.g. YouTube)" />
+          <input type="text" id="new-pin-url" placeholder="URL (e.g. https://youtube.com)" />
+          <button class="btn-soft" id="add-pin-btn">+ Add Pin</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var DEFAULT_PINS = [
+      { name: "YouTube", url: "https://www.youtube.com" },
+      { name: "GitHub", url: "https://github.com" },
+      { name: "VU LMS", url: "https://vulms.vu.edu.pk" },
+      { name: "Google", url: "https://www.google.com" }
+    ];
+
+    function loadPins() {
+      try {
+        var raw = localStorage.getItem("hp_pins");
+        var parsed = raw ? JSON.parse(raw) : null;
+        return (parsed && parsed.length) ? parsed : DEFAULT_PINS.slice();
+      } catch (e) {
+        return DEFAULT_PINS.slice();
+      }
+    }
+
+    var savedDim = localStorage.getItem("hp_dim");
+    var savedBlur = localStorage.getItem("hp_blur");
+
+    var state = {
+      pins: loadPins(),
+      dim: savedDim !== null ? parseFloat(savedDim) : 0.35,
+      blur: savedBlur !== null ? parseInt(savedBlur, 10) : 0,
+      shuffle: localStorage.getItem("hp_shuffle") || "open",
+      dob: localStorage.getItem("hp_dob") || "2008-05-17",
+      wpIndex: parseInt(localStorage.getItem("hp_wp_index") || "0", 10) || 0
+    };
+
+    // ================= YEAR PROGRESS & AGE =================
+    function updateStats() {
+      var now = new Date();
+      var year = now.getFullYear();
+      var start = new Date(year, 0, 1);
+      var end = new Date(year + 1, 0, 1);
+      var pct = Math.min(100, Math.max(0, ((now - start) / (end - start)) * 100));
+
+      document.getElementById("year-title").textContent = "The Year " + year + "!";
+      document.getElementById("year-pct").textContent = pct.toFixed(1) + "%";
+      document.getElementById("year-bar").style.width = pct.toFixed(2) + "%";
+
+      var dob = new Date(state.dob + "T00:00:00");
+      if (!isNaN(dob.getTime())) {
+        var years = now.getFullYear() - dob.getFullYear();
+        var months = now.getMonth() - dob.getMonth();
+        var days = now.getDate() - dob.getDate();
+
+        if (days < 0) {
+          months -= 1;
+          var prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+          days += prevMonthDays;
+        }
+        if (months < 0) {
+          years -= 1;
+          months += 12;
+        }
+
+        function pad(n) { return n < 10 ? "0" + n : String(n); }
+        document.getElementById("age-readout").innerHTML =
+          "<span>YY</span>" + pad(years) + " &nbsp; <span>MM</span>" + pad(months) + " &nbsp; <span>DD</span>" + pad(days);
+      }
+    }
+
+    // ================= PIlor: var(--accent-1); }
 
     .close-btn {
       background: rgba(255,255,255,0.08);
